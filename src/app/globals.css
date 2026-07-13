@@ -1,0 +1,146 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Warm neutrals — a hair off pure grey, so the whole surface feels lit. */
+  --color-sand-50: oklch(0.99 0.004 85);
+  --color-sand-100: oklch(0.975 0.007 82);
+  --color-sand-200: oklch(0.93 0.011 80);
+  --color-sand-300: oklch(0.87 0.014 78);
+  --color-sand-400: oklch(0.72 0.016 74);
+  --color-sand-500: oklch(0.58 0.017 70);
+  --color-sand-600: oklch(0.47 0.017 68);
+  --color-sand-700: oklch(0.37 0.016 66);
+  --color-sand-800: oklch(0.26 0.014 64);
+  --color-sand-900: oklch(0.19 0.012 62);
+  --color-sand-950: oklch(0.14 0.01 60);
+
+  /* Amber-coral accent. */
+  --color-ember-50: oklch(0.97 0.024 70);
+  --color-ember-100: oklch(0.94 0.048 68);
+  --color-ember-200: oklch(0.89 0.082 64);
+  --color-ember-300: oklch(0.83 0.116 55);
+  --color-ember-400: oklch(0.77 0.148 46);
+  --color-ember-500: oklch(0.7 0.171 40);
+  --color-ember-600: oklch(0.63 0.18 36);
+  --color-ember-700: oklch(0.54 0.163 33);
+  --color-ember-800: oklch(0.45 0.135 32);
+  --color-ember-900: oklch(0.38 0.108 33);
+
+  --radius-cell: 5px;
+  --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root {
+  /* One knob for grid density. Drag-painting sweeps across cells rather than
+     tapping them individually, so rows can be shorter than the usual 44px touch
+     minimum without hurting accuracy — the gesture is forgiving in a way a tap
+     target isn't. */
+  --cell-h: 1.75rem;
+  --cell-gap: 3px;
+
+  --surface: var(--color-sand-50);
+  --surface-raised: #fff;
+  --border: var(--color-sand-200);
+  --border-strong: var(--color-sand-300);
+  --text: var(--color-sand-900);
+  --text-muted: var(--color-sand-500);
+
+  /* The heatmap ramp: an empty slot is a quiet warm grey, and saturation grows
+     with agreement, so the answer is the loudest thing on the page. */
+  --heat-0: var(--color-sand-100);
+  --heat-1: oklch(0.955 0.03 72);
+  --heat-2: oklch(0.925 0.058 66);
+  --heat-3: oklch(0.885 0.088 58);
+  --heat-4: oklch(0.84 0.117 50);
+  --heat-5: oklch(0.795 0.142 45);
+  --heat-6: oklch(0.75 0.161 41);
+  --heat-7: oklch(0.7 0.174 39);
+  --heat-8: oklch(0.648 0.18 37);
+  /* Unanimous. Deliberately the only fully-saturated thing in the UI. */
+  --heat-full: oklch(0.6 0.185 35);
+
+  --heat-ink: var(--color-sand-900);
+  --heat-ink-strong: #fff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: var(--color-sand-950);
+    --surface-raised: var(--color-sand-900);
+    --border: oklch(0.28 0.012 62);
+    --border-strong: oklch(0.36 0.014 62);
+    --text: var(--color-sand-100);
+    --text-muted: var(--color-sand-400);
+
+    --heat-0: oklch(0.24 0.01 62);
+    --heat-1: oklch(0.29 0.028 55);
+    --heat-2: oklch(0.34 0.052 48);
+    --heat-3: oklch(0.4 0.077 44);
+    --heat-4: oklch(0.46 0.101 41);
+    --heat-5: oklch(0.52 0.126 39);
+    --heat-6: oklch(0.58 0.148 38);
+    --heat-7: oklch(0.64 0.166 37);
+    --heat-8: oklch(0.7 0.176 37);
+    --heat-full: oklch(0.76 0.172 40);
+
+    --heat-ink: var(--color-sand-100);
+    --heat-ink-strong: var(--color-sand-950);
+  }
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  background: var(--surface);
+  color: var(--text);
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The grid surface owns every gesture that lands on it. Without this, a drag
+   across cells on iOS Safari is swallowed as a page scroll and the browser
+   discards the selection you were halfway through painting — the single
+   most-cited reason people give up on When2Meet on a phone. The cost is that
+   you cannot scroll the page by starting a drag here, so the layout always
+   leaves margin around the grid to scroll from. */
+.paint-surface {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: rise 0.32s var(--ease-snap) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.scroll-x {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
