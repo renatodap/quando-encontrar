@@ -4,8 +4,11 @@ import * as schema from './schema'
 
 type DB = PostgresJsDatabase<typeof schema>
 
-// Next dev reloads modules on every edit; without a global the pool would leak a
-// connection per reload until Postgres started refusing new ones.
+// `db` below is a Proxy that calls connect() on every property access, so the
+// pool MUST be cached — otherwise each `db.query…` builds a fresh postgres()
+// pool that is never closed, and Postgres soon refuses with "too many clients
+// already" (53300). Caching on globalThis also survives Next dev HMR reloads,
+// which would otherwise leak a pool per edit. Correct in every environment.
 const globalForDb = globalThis as unknown as { client?: postgres.Sql; db?: DB }
 
 function connect(): DB {
@@ -25,10 +28,8 @@ function connect(): DB {
     })
 
   const db = drizzle(client, { schema })
-  if (process.env.NODE_ENV !== 'production') {
-    globalForDb.client = client
-    globalForDb.db = db
-  }
+  globalForDb.client = client
+  globalForDb.db = db
   return db
 }
 
