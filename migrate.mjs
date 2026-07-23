@@ -13,7 +13,11 @@ if (!url) {
   process.exit(1)
 }
 
-const client = postgres(url, { max: 1, ssl: 'require' })
+// See src/db/index.ts for why this only requires SSL for Railway-style hosts —
+// the shared Coolify Postgres this app also deploys against runs plain TCP on
+// the internal Docker network.
+const needsSsl = /railway|rlwy|sslmode=require/.test(url)
+const client = postgres(url, { max: 1, ssl: needsSsl ? 'require' : false })
 
 try {
   await migrate(drizzle(client), { migrationsFolder: './drizzle' })

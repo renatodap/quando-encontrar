@@ -21,6 +21,12 @@ import { clearIdentity, loadIdentity, rememberEvent, saveIdentity } from '@/lib/
 
 type SaveState = 'idle' | 'saving' | 'saved'
 
+// next.config.ts's basePath only auto-prefixes Next's own router/Link/_next
+// internals — raw fetch()/sendBeacon() calls to a root-relative path need to
+// prefix themselves manually, or they 404 once this app is mounted under
+// /quando-encontrar instead of the domain root.
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || ''
+
 export function EventView({
   initial,
   anchor,
@@ -109,7 +115,7 @@ export function EventView({
     const tick = async () => {
       if (document.hidden) return
       try {
-        const res = await fetch(`/api/e/${event.slug}`, { cache: 'no-store' })
+        const res = await fetch(`${BASE_PATH}/api/e/${event.slug}`, { cache: 'no-store' })
         if (!res.ok || !alive) return
         setPayload(await res.json())
       } catch {
@@ -160,7 +166,7 @@ export function EventView({
     const flush = () => {
       if (!dirty.current || !identity) return
       navigator.sendBeacon?.(
-        `/api/e/${event.slug}/beacon`,
+        `${BASE_PATH}/api/e/${event.slug}/beacon`,
         new Blob(
           [JSON.stringify({ token: identity.token, slots: [...selected] })],
           { type: 'application/json' },

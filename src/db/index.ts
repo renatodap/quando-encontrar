@@ -17,14 +17,16 @@ function connect(): DB {
   const url = process.env.DATABASE_URL
   if (!url) throw new Error('DATABASE_URL is not set')
 
-  const local = url.includes('localhost') || url.includes('127.0.0.1')
+  // SSL is only needed for a public/managed Postgres proxy (e.g. Railway's own
+  // host, or a URL that explicitly opts in via sslmode=require). The shared
+  // Coolify Postgres instance runs on the internal Docker network without TLS,
+  // same as Railway's *internal* host — so the default here is "no SSL".
+  const needsSsl = /railway|rlwy|sslmode=require/.test(url)
   const client =
     globalForDb.client ??
     postgres(url, {
       max: 8,
-      // Railway's Postgres speaks TLS but presents a self-signed certificate on
-      // the private network, so full verification fails on a perfectly good link.
-      ssl: local ? false : 'require',
+      ssl: needsSsl ? 'require' : false,
     })
 
   const db = drizzle(client, { schema })
